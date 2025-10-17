@@ -1,0 +1,16 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Forbidden (CSRF)</title>
+</head>
+<body>
+  <div class="box">
+    <h1>Request blocked</h1>
+    <p>Your request was rejected for security reasons (invalid or missing CSRF token).</p>
+    <p>Please try again using the form on the previous page. If the problem persists, refresh the page to get a new form token or contact the site administrator.</p>
+    <a class="button" href="javascript:history.back()">Go back</a>
+    <a class="button" href="{% url 'post_list' %}">Home</a>
+  </div>
+</body>
+</html>

@@ -2,7 +2,9 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponseBadRequest
 from django.contrib import messages
 from pages.forms import PostForm
-from pages.models import Post
+from pages.models import Post, Comment
+from pages.forms import CommentForm
+
 
 # Create your views here.
 def home(request):
@@ -73,3 +75,41 @@ def post_delete(request, pk):
         messages.success(request, f"Post `{post.title}` was deleted")
         return redirect('post_list')
     return render(request, 'post_confirm_delete.html', {'post': post})
+
+def comment_create(request, post_pk):
+    post = get_object_or_404(Post, pk=post_pk)
+
+    if request.method == 'POST':
+        form = CommentForm(request.POST)
+        if form.is_valid():
+            comment = form.save(commit=False)
+            comment.post = post
+            comment.save()
+            messages.success(request, 'Comment added successfully.')
+            return redirect('post_view', pk=post.pk)
+        messages.error(request, 'Please correct the errors below.')
+    else:
+        form = CommentForm()
+    return render(request, 'comment_form.html', {'form': form, 'post': post})
+
+def comment_update(request, pk):
+    comment = get_object_or_404(Comment, pk=pk)
+    if request.method == 'POST':
+        form = CommentForm(request.POST, instance=comment)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Comment updated successfully.')
+            return redirect('post_view', pk=comment.post.pk)
+        messages.error(request, 'Please correct the errors below.')
+    else:
+        form = CommentForm(instance=comment)
+    return render(request, 'comment_form.html', {'form': form, 'post': comment.post})
+
+from django.shortcuts import render
+
+def csrf_failure(request, reason=""):
+    """
+    Render a friendly page when CSRF validation fails.
+    Configure handler403 in the project's root urls.py to point here.
+    """
+    return render(request, 'csrf_failure.html', status=403)

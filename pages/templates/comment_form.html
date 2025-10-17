@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}
+   {{ form.instance.pk|yesno:"Edit Comment, Add New Comment" }}
+{% endblock %}
+{% block content %}
+   <style>
+      .form-row { margin-bottom: .6rem; }
+      .form-row.error input,
+      .form-row.error textarea,
+      .form-row.error select { border-color: #d9534f; background:#fff7f7; }
+      .field-errors { color:#d9534f; font-size:0.9rem; margin-top:0.25rem; }
+      .non-field-errors { color:#d9534f; margin-bottom:1rem; }
+   </style>
+
+   {% if messages %}
+      <ul>
+         {% for message in messages %}
+            <li>{{ message }}</li>
+         {% endfor %}
+      </ul>
+   {% endif %}
+
+   <hr>
+   <h1>{{ form.instance.pk|yesno:"Edit Comment, Add New Comment" }}</h1>
+
+   {# show non-field errors (e.g. validation across fields) #}
+   {% if form.non_field_errors %}
+      <div class="non-field-errors">
+         {{ form.non_field_errors }}
+      </div>
+   {% endif %}
+
+   <form method="POST">
+      {# {% csrf_token %} #}
+      {% for field in form %}
+         <div class="form-row{% if field.errors %} error{% endif %}">
+            {{ field.label_tag }}
+            {{ field }}
+            {% if field.help_text %}
+               <small class="help-text">{{ field.help_text }}</small>
+            {% endif %}
+            {% if field.errors %}
+               <div class="field-errors">
+                  {% for err in field.errors %}
+                     <div>{{ err }}</div>
+                  {% endfor %}
+               </div>
+            {% endif %}
+         </div>
+      {% endfor %}
+
+      <button type="submit">{{ form.instance.pk|yesno:"Update, Submit" }}</button>
+   </form>
+{% endblock %}

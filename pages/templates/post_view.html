@@ -10,10 +10,15 @@
  
  <p>{{ post.body }}</p>
  
-   <h4>Comments ({{ post.comments.count }})</h4>
+   <h4>Comments ({{ post.comments.count }})
+      <a class="btn" href="{% url 'comment_create' post.pk %}" style="margin-left:10px;">Add comment</a>
+   </h4>
    <ul>
       {% for comment in post.comments.all %}
-         <li><strong>{{ comment.author }}:</strong> {{ comment.text }} | {{ comment.created_at|timesince}} ago.</li>
+         <li>
+            <strong>{{ comment.author }}:</strong> {{ comment.text }} | {{ comment.created_at|timesince }} ago.
+            <a href="{% url 'comment_update' comment.pk %}" style="margin-left:8px;">Edit</a>
+         </li>
       {% empty %}
          <li>No comment yet.</li>
       {% endfor %}
